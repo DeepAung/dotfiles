@@ -1,2 +1,2 @@
-nvim/.config/nvim/lua/ignored
-yazi/.config/yazi/yazi.toml-*
+stow/nvim/.config/nvim/lua/ignored
+stow/yazi/.config/yazi/yazi.toml-*

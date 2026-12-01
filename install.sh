@@ -23,7 +23,7 @@ echo "installing tmux tpm"
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 
 echo "linking dotfiles"
-cd ~/.dotfiles && stow -t ~ bash common fastfetch ghostty kitty nvim sesh tmux tmuxifier wallpaper yazi zsh
+cd ~/.dotfiles/stow && stow -t ~ */
 
 echo "generating cached shell completions"
 mkdir -p ~/.cache/zinit/completions ~/.local/share/bash-completion/completions
