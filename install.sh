@@ -54,10 +54,10 @@ if command -v go-task >/dev/null; then
   go-task --completion bash > ~/.local/share/bash-completion/completions/gotask
 fi
 
-echo "enable and start services (NetworkManager, bluetooth, ssdm, docker, kiri)"
+echo "enable and start services (NetworkManager, bluetooth, sddm, docker, kiri)"
 sudo systemctl enable --now NetworkManager.service
 sudo systemctl enable --now bluetooth.service
-sudo systemctl enable --now ssdm.service
+sudo systemctl enable --now sddm.service
 sudo systemctl enable --now docker.service
 sudo systemctl enable --now containerd.service
 sudo systemctl disable --now postgresql.service
