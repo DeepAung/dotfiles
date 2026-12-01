@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 read -p "suggested to set ParallelDownloads in /etc/pacman.conf before. continue? [y/n] " -n 1 -r
 echo
@@ -9,15 +10,23 @@ then
 fi
 echo "[Yes]"
 
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 # Install yay
 echo "installing yay"
-sudo pacman -S --needed git base-devel && git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si
+sudo pacman -S --needed git base-devel
+if ! command -v yay >/dev/null; then
+  tmp=$(mktemp -d)
+  git clone https://aur.archlinux.org/yay.git "$tmp/yay"
+  (cd "$tmp/yay" && makepkg -si)
+  rm -rf "$tmp"
+fi
 
 echo "installing packages in pacman"
-sudo pacman -S --needed - < corepkglist.txt
+sudo pacman -S --needed - < "$DOTFILES/corepkglist.txt"
 
 echo "installing packages in yay"
-yay -S --needed - < aurpkglist.txt
+yay -S --needed - < "$DOTFILES/aurpkglist.txt"
 
 echo "installing local pkgbuilds"
 for d in ~/.dotfiles/pkgbuilds/*/; do
@@ -25,7 +34,7 @@ for d in ~/.dotfiles/pkgbuilds/*/; do
 done
 
 echo "installing tmux tpm"
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+[ -d ~/.tmux/plugins/tpm ] || git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 
 echo "linking dotfiles"
 cd ~/.dotfiles/stow && stow -t ~ */
@@ -57,10 +66,9 @@ sudo systemctl disable --now postgresql.service
 # Reaches Kiri via: docker context create kiri --docker host=unix:///run/kiri/docker.sock
 sudo kiri host-access $USER
 
-echo "create docker group and add it to current user"
-sudo groupadd docker
+echo "create docker group and add it to current user (log out and in to apply)"
+getent group docker >/dev/null || sudo groupadd docker
 sudo usermod -aG docker $USER
-newgrp docker
 
 echo "install go packages"
 go install github.com/air-verse/air@latest # air
@@ -68,14 +76,13 @@ go install github.com/go-jet/jet/v2/cmd/jet@latest # jet
 go install github.com/a-h/templ/cmd/templ@latest # templ
 go install google.golang.org/protobuf/cmd/protoc-gen-go@latest # grpc
 go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
-# go install -tags 'postgres sqlite sqlite3' github.com/golang-migrate/migrate/v4/cmd/migrate@latest # migrate
 go install github.com/pressly/goose/v3/cmd/goose@latest # goose
 
 echo "install cursor cli"
-curl https://cursor.com/install -fsS | bash
+command -v cursor-agent >/dev/null || curl https://cursor.com/install -fsS | bash
 
 echo "install mermaid cli"
-sudo npm install -g @mermaid-js/mermaid-cli
+command -v mmdc >/dev/null || sudo npm install -g @mermaid-js/mermaid-cli
 
 echo "install tilt"
-curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
+command -v tilt >/dev/null || curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
