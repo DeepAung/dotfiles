@@ -62,7 +62,7 @@ sudo systemctl enable --now docker.service
 sudo systemctl enable --now containerd.service
 sudo systemctl disable --now postgresql.service
 
-# kiri (pkgbuilds/kiri-lite): enables kiri.service and adds $USER to the kiri group.
+# kiri (pkgbuilds/kiri-lite-local): enables kiri.service and adds $USER to the kiri group.
 # Reaches Kiri via: docker context create kiri --docker host=unix:///run/kiri/docker.sock
 sudo kiri host-access $USER
 

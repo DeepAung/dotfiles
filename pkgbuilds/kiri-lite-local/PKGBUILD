@@ -1,6 +1,6 @@
 # Local PKGBUILD: Kiri engine only (no GUI, no bundled docker CLI).
 # Repackages upstream's .deb; docker/docker-compose/docker-buildx come from pacman.
-pkgname=kiri-lite
+pkgname=kiri-lite-local
 pkgver=0.3.0
 pkgrel=1
 pkgdesc="Tiny, fast container runtime speaking the Docker API (engine only)"
@@ -12,7 +12,8 @@ optdepends=(
   'docker: docker CLI to talk to the engine'
   'polkit: pkexec for kiri host-access'
 )
-conflicts=('kiri-bin' 'kiri-lite-bin' 'kiri-git')
+provides=("kiri-lite=$pkgver")
+conflicts=('kiri-lite' 'kiri-bin' 'kiri-lite-bin' 'kiri-git')
 options=('!strip' '!debug')
 install=kiri.install
 _gh="https://github.com/libracoder/kiri/releases/download/v${pkgver}"
