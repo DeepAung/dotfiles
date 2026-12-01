@@ -19,6 +19,11 @@ sudo pacman -S --needed - < corepkglist.txt
 echo "installing packages in yay"
 yay -S --needed - < aurpkglist.txt
 
+echo "installing local pkgbuilds"
+for d in ~/.dotfiles/pkgbuilds/*/; do
+  (cd "$d" && makepkg -si --needed --noconfirm)
+done
+
 echo "installing tmux tpm"
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 
@@ -40,13 +45,17 @@ if command -v go-task >/dev/null; then
   go-task --completion bash > ~/.local/share/bash-completion/completions/gotask
 fi
 
-echo "enable and start services (NetworkManager, bluetooth, ssdm, docker)"
+echo "enable and start services (NetworkManager, bluetooth, ssdm, docker, kiri)"
 sudo systemctl enable --now NetworkManager.service
 sudo systemctl enable --now bluetooth.service
 sudo systemctl enable --now ssdm.service
 sudo systemctl enable --now docker.service
 sudo systemctl enable --now containerd.service
 sudo systemctl disable --now postgresql.service
+
+# kiri (pkgbuilds/kiri-lite): enables kiri.service and adds $USER to the kiri group.
+# Reaches Kiri via: docker context create kiri --docker host=unix:///run/kiri/docker.sock
+sudo kiri host-access $USER
 
 echo "create docker group and add it to current user"
 sudo groupadd docker
