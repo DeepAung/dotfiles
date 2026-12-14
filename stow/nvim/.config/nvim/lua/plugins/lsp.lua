@@ -169,6 +169,7 @@ return {
             usePlaceholders = true,
             -- Enables completing the function with parentheses
             completeFunctionCalls = true,
+            buildFlags = { '-tags=integration' },
           },
         },
       },
