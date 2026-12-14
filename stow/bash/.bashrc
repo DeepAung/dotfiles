@@ -2,6 +2,9 @@
 # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
 # for examples
 
+# Machine-specific settings (not in git). Read first, also by non-interactive shells.
+[ -f ~/.bashrc.local ] && . ~/.bashrc.local
+
 # If not running interactively, don't do anything
 case $- in
     *i*) ;;
@@ -19,7 +22,8 @@ if ! shopt -oq posix; then
   fi
 fi
 
-eval "$(fzf --bash)"
+# fzf < 0.48 (e.g. Ubuntu's) has no --bash; it then prints nothing here
+eval "$(fzf --bash 2>/dev/null)"
 eval "$(zoxide init --cmd cd bash)"
 # kubectl completion is loaded by bash-completion from ~/.local/share/bash-completion/completions/kubectl (regenerate with: kubectl completion bash > ~/.local/share/bash-completion/completions/kubectl)
 

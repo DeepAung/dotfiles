@@ -1,3 +1,6 @@
+# Extra completions (e.g. deno) installed per machine
+[ -d ~/.zsh/completions ] && fpath=(~/.zsh/completions $fpath)
+
 # Initialize zinit
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 [ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
@@ -39,6 +42,33 @@ esac
 
 PROMPT="${MACHINE_COLOR}[${MACHINE_LABEL}]%f${PROMPT}"
 
+# Show kubectx: "⎈ context " (blue; bold red for prod-like names), hidden when unset.
+# Refreshed before every prompt, but kubectl only runs when a kubeconfig file changes.
+zmodload -F zsh/stat b:zstat
+autoload -Uz add-zsh-hook
+_kubectx_seg=""
+_kubectx_key=""
+_kubectx_precmd() {
+  local -a files=( ${(s.:.)KUBECONFIG:-$HOME/.kube/config} )
+  local -a mt
+  local f key="$KUBECONFIG"
+  for f in $files; do
+    zstat -A mt +mtime -- $f 2>/dev/null && key+=":$mt"
+  done
+  [[ "$key" == "$_kubectx_key" ]] && return
+  _kubectx_key=$key
+  local ctx=$(kubectx_prompt_info)
+  if [[ -z "$ctx" ]]; then
+    _kubectx_seg=""
+  elif [[ "$ctx" == (#i)*(prod|prd)* ]]; then
+    _kubectx_seg="%B%F{red}⎈ ${ctx}%f%b "
+  else
+    _kubectx_seg="%F{blue}⎈ %F{cyan}${ctx}%f "
+  fi
+}
+add-zsh-hook precmd _kubectx_precmd
+PROMPT='${_kubectx_seg}'"${PROMPT}"
+
 # Load completions
 autoload -Uz compinit
 for dump in ~/.zcompdump(N.mh+24); do
@@ -79,13 +109,14 @@ eval "$(dircolors)"
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu select
 
-source <(fzf --zsh)
+# fzf < 0.48 (e.g. Ubuntu's) has no --zsh; it then prints nothing here
+source <(fzf --zsh 2>/dev/null)
 eval "$(zoxide init --cmd cd zsh)"
 
 source ~/.commonrc.sh
 
 # pnpm
-export PNPM_HOME="/home/deepaung/.local/share/pnpm"
+export PNPM_HOME="$HOME/.local/share/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME/bin:"*) ;;
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
@@ -132,9 +163,12 @@ autoload -U +X bashcompinit && bashcompinit
 complete -o nospace -C /usr/bin/terraform terraform
 
 # >>> railway initialize >>>
-source "$HOME/.railway/env"
+[ -f "$HOME/.railway/env" ] && source "$HOME/.railway/env"
 # <<< railway initialize <<<
 
 # kubectl completion is autoloaded from ~/.cache/zinit/completions/_kubectl (regenerate with: kubectl completion zsh > ~/.cache/zinit/completions/_kubectl)
 # railway completion is autoloaded from ~/.cache/zinit/completions/_railway (regenerate with: railway completion zsh > ~/.cache/zinit/completions/_railway)
 # go-task completion is autoloaded from ~/.cache/zinit/completions/_task (regenerate with: go-task --completion zsh > ~/.cache/zinit/completions/_task)
+
+# Machine-specific settings (not in git)
+[ -f ~/.zshrc.local ] && source ~/.zshrc.local

@@ -25,3 +25,6 @@ keybind = ctrl+shift+up=scroll_page_up
 keybind = ctrl+shift+down=scroll_page_down
 
 shell-integration-features = ssh-env,ssh-terminfo
+
+# Machine-specific overrides (not in git), e.g. font-size
+config-file = ?config.local

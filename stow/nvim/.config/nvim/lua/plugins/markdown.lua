@@ -7,9 +7,9 @@ return {
     ---@module 'render-markdown'
     ---@type render.md.UserConfig
     opts = {
-      -- code = {
-      --   enabled = false,
-      -- },
+      code = {
+        enabled = false,
+      },
     },
   },
   {

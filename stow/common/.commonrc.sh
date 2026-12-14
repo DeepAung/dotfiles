@@ -1,7 +1,7 @@
 export EDITOR=nvim
 export VISUAL=nvim
 export BROWSER=zen-browser
-export TMUXIFIER_LAYOUT_PATH="$HOME/.dotfiles/tmuxifier/layouts/"
+export TMUXIFIER_LAYOUT_PATH="$HOME/.dotfiles/stow/tmuxifier/layouts/"
 export ANDROID_HOME=$HOME/Android/Sdk
 
 export PATH="$HOME/.tmux/plugins/tmuxifier/bin:$PATH"
@@ -10,25 +10,30 @@ export PATH="$PATH:$HOME/.duckdb/cli/latest"
 export PATH="$PATH:$HOME/.cargo/bin"
 export PATH=$PATH:$ANDROID_HOME/emulator
 export PATH=$PATH:$ANDROID_HOME/platform-tools
-export PATH="/home/deepaung/.local/bin:$PATH"
-export PATH="/home/deepaung/.bun/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.bun/bin:$PATH"
 eval "$(tmuxifier init -)"
 
 # lazy-load nvm: put default version's bin on PATH instantly, load full nvm on first `nvm` call
 NVM_DIR="$HOME/.nvm"
-[ -n "${XDG_CONFIG_HOME:-}" ] && NVM_DIR="$XDG_CONFIG_HOME/nvm"
+[ -d "${XDG_CONFIG_HOME:-$HOME/.config}/nvm" ] && NVM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvm"
 export NVM_DIR
 _nvm_alias=$(cat "$NVM_DIR/alias/default" 2>/dev/null)
-if [ -n "$_nvm_alias" ]; then
-  for _nvm_bin in "$NVM_DIR"/versions/node/v${_nvm_alias}*/bin; do
-    [ -d "$_nvm_bin" ] && PATH="$_nvm_bin:$PATH" && break
-  done
-  unset _nvm_bin
-fi
-unset _nvm_alias
+case "$_nvm_alias" in
+  ""|lts/*) _nvm_bin= ;;
+  node|stable) _nvm_bin=$(printf '%s\n' "$NVM_DIR"/versions/node/v*/bin | sort -V | tail -n1) ;;
+  *) _nvm_bin=$(printf '%s\n' "$NVM_DIR"/versions/node/v${_nvm_alias#v}*/bin | sort -V | tail -n1) ;;
+esac
+[ -d "$_nvm_bin" ] && PATH="$_nvm_bin:$PATH"
+unset _nvm_alias _nvm_bin
 nvm() {
   unset -f nvm
-  source /usr/share/nvm/init-nvm.sh
+  if [ -s /usr/share/nvm/init-nvm.sh ]; then
+    source /usr/share/nvm/init-nvm.sh
+  else
+    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+  fi
   nvm "$@"
 }
 
@@ -41,10 +46,11 @@ alias tmux='tmux -u'
 alias v='nvim'
 alias lg='lazygit'
 alias k='kubectl'
-alias zed='zeditor'
+command -v zeditor >/dev/null && alias zed='zeditor'
 alias hypr-change-wallpaper='hyprctl hyprpaper reload ,$(find ~/.dotfiles/wallpapers -type f | fzf)'
 alias fs='sudo du -h --max-depth=1 | sort -hr'
 alias fsh='fs | head -n 10'
+[[ $TERM == xterm-rex ]] && alias lazygit='TERM=xterm-256color lazygit'
 alias task='go-task'
 export TASK_EXE=go-task
 
@@ -106,4 +112,7 @@ EOF
   PATH="$TMPDIR:$PATH" exec /usr/lib/packettracer/packettracer.AppImage --no-sandbox "$@"
 }
 
-fastfetch --config arch
+# Machine-specific settings (not in git); may set DOTFILES_GREETING
+[ -f ~/.commonrc.local.sh ] && . ~/.commonrc.local.sh
+
+eval "${DOTFILES_GREETING:-fastfetch --config arch}"

@@ -74,5 +74,6 @@ vim.keymap.set('n', '<leader>mz', function()
     return
   end
   vim.cmd('write')
-  vim.system({ 'zeditor', file_path }, { detach = true })
+  local zed = vim.fn.executable('zeditor') == 1 and 'zeditor' or 'zed'
+  vim.system({ zed, file_path }, { detach = true })
 end, { desc = 'Open in Zed markdown preview' })

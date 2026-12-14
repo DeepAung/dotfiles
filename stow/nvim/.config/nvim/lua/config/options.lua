@@ -30,6 +30,9 @@ vim.opt.scrolloff = 10
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
 
+-- Fix rex-rune no scroll speed
+vim.o.mousescroll = 'ver:1,hor:2'
+
 vim.filetype.add({
   extension = { templ = 'templ', alloy = 'hcl' },
   pattern = {
@@ -53,14 +56,22 @@ vim.diagnostic.config({
   },
 })
 
--- vim.g.clipboard = {
---   name = 'OSC 52',
---   copy = {
---     ['+'] = require('vim.ui.clipboard.osc52').copy('+'),
---     ['*'] = require('vim.ui.clipboard.osc52').copy('*'),
---   },
---   paste = {
---     ['+'] = require('vim.ui.clipboard.osc52').paste('+'),
---     ['*'] = require('vim.ui.clipboard.osc52').paste('*'),
---   },
--- }
+-- Machine-specific settings (lua/config/local.lua, not in git)
+if vim.uv.fs_stat(vim.fn.stdpath('config') .. '/lua/config/local.lua') then
+  require('config.local')
+end
+
+-- Over SSH, or where local.lua sets vim.g.osc52_clipboard (a machine used remotely through Rex),
+-- copy with OSC 52 so it reaches the client's clipboard. Paste reads Neovim's own last yank;
+-- paste from the client's clipboard with the terminal's paste key instead.
+if vim.env.SSH_TTY or vim.g.osc52_clipboard then
+  local osc52 = require('vim.ui.clipboard.osc52')
+  local function paste()
+    return { vim.fn.split(vim.fn.getreg(''), '\n'), vim.fn.getregtype('') }
+  end
+  vim.g.clipboard = {
+    name = 'OSC 52',
+    copy = { ['+'] = osc52.copy('+'), ['*'] = osc52.copy('*') },
+    paste = { ['+'] = paste, ['*'] = paste },
+  }
+end

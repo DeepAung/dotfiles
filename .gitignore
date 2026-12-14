@@ -1,5 +1,7 @@
 stow/nvim/.config/nvim/lua/ignored
 stow/yazi/.config/yazi/yazi.toml-*
+stow/nvim/.config/nvim/lua/config/local.lua
+stow/ghostty/.config/ghostty/config.local
 pkgbuilds/*/src/
 pkgbuilds/*/pkg/
 pkgbuilds/*/*.pkg.tar.*

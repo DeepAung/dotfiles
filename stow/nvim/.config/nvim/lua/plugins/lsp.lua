@@ -63,9 +63,21 @@ return {
       tailwindcss = {},
       templ = {},
       -- tsgo = {
-      --   cmd = { 'tsgo', '--lsp', '--stdio' },
-      --   -- Ensure it roots at the global monorepo level
-      --   root_dir = vim.fs.root(0, { 'pnpm-workspace.yaml', 'turbo.json', 'nx.json', 'package.json', '.git' }),
+      --   cmd = function(dispatchers, config)
+      --     -- prefer the project's TS 7, fall back to PATH
+      --     local local_tsc = vim.fs.joinpath(config.root_dir or '', 'node_modules', '.bin', 'tsc')
+      --     local exe = vim.uv.fs_stat(local_tsc) and local_tsc or 'tsc'
+      --     return vim.lsp.rpc.start({ exe, '--lsp', '--stdio' }, dispatchers)
+      --   end,
+      --   root_dir = function(bufnr, on_dir)
+      --     if oxc.is_deno_project(bufnr) or oxc.has_oxlint_config(bufnr) then
+      --       return
+      --     end
+      --     local root = vim.fs.root(bufnr, { 'pnpm-workspace.yaml', 'turbo.json', 'nx.json', 'package.json', '.git' })
+      --     if root then
+      --       on_dir(root)
+      --     end
+      --   end,
       -- },
       vtsls = {
         settings = {
